@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌶️ SPICYBOOT | نظام التوقع الذكي</title>
+    
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Orbitron:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <style>
+        :root {
+            --spicy-red: #FF4757;
+            --spicy-orange: #FF6B35;
+            --spicy-yellow: #FFD700;
+            --spicy-dark: #1A1A2E;
+            --spicy-darker: #0F0F1E;
+            --spicy-light: #FFE8E8;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #0F0F1E 0%, #1A1A2E 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* خلفية متحركة */
+        .spicy-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(255, 71, 87, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 107, 53, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(255, 215, 0, 0.08) 0%, transparent 50%);
+            animation: bg-pulse 10s ease-in-out infinite;
+        }
+        
+        @keyframes bg-pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+        }
+        
+        /* شبكة تقنية */
+        .spicy-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 71, 87, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 71, 87, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -1;
+            opacity: 0.3;
+        }
+        
+        /* كرت زجاجي */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+        
+        /* شريط الحالة العلوي */
+        .status-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(26, 26, 46, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 71, 87, 0.2);
+            z-index: 100;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .status-item .value {
+            color: var(--spicy-red);
+            font-weight: 700;
+            font-family: 'Orbitron', monospace;
+        }
+        
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--spicy-red), var(--spicy-orange));
+            box-shadow: 0 0 10px var(--spicy-red);
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.1); }
+        }
+        
+        /* الحاوية الرئيسية */
+        .main-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* الشعار */
+        .logo-section {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        .logo-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .logo-img {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid transparent;
+            background: linear-gradient(45deg, var(--spicy-red), var(--spicy-orange), var(--spicy-yellow)) border-box;
+            -webkit-mask: 
+                linear-gradient(#fff 0 0) padding-box, 
+                linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            animation: border-rotate 4s linear infinite;
+            box-shadow: 0 0 30px rgba(255, 71, 87, 0.5);
+        }
+        
+        @keyframes border-rotate {
+            from { background-position: 0% 50%; }
+            to { background-position: 100% 50%; }
+        }
+        
+        .logo-glow {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background: radial-gradient(circle, rgba(255, 71, 87, 0.3) 0%, transparent 70%);
+            filter: blur(20px);
+            z-index: -1;
+            border-radius: 50%;
+        }
+        
+        /* العنوان */
+        .main-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 3.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--spicy-red), var(--spicy-orange), var(--spicy-yellow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            text-shadow: 0 0 30px rgba(255, 71, 87, 0.3);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .pepper-icon {
+            font-size: 2.5rem;
+            animation: pepper-spin 4s linear infinite;
+        }
+        
+        @keyframes pepper-spin {
+            0% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(90deg) scale(1.1); }
+            50% { transform: rotate(180deg) scale(1); }
+            75% { transform: rotate(270deg) scale(1.1); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+        
+        .subtitle {
+            color: #FFE8E8;
+            font-size: 1.2rem;
+            max-width: 500px;
+            text-align: center;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            font-weight: 400;
+        }
+        
+        /* كرت المعلومات */
+        .info-card {
+            background: linear-gradient(135deg, rgba(255, 71, 87, 0.1), rgba(26, 26, 46, 0.8));
+            border: 1px solid rgba(255, 71, 87, 0.3);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        .info-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--spicy-red);
+            box-shadow: 0 15px 40px rgba(255, 71, 87, 0.2);
+        }
+        
+        .info-text {
+            color: #FFE8E8;
+            font-size: 1.1rem;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .highlight {
+            color: var(--spicy-yellow);
+            font-weight: 800;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        /* نموذج الدخول */
+        .login-form {
+            background: rgba(26, 26, 46, 0.9);
+            border: 1px solid rgba(255, 71, 87, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 450px;
+            backdrop-filter: blur(15px);
+            animation: form-appear 0.8s ease-out;
+        }
+        
+        @keyframes form-appear {
+            from { 
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .input-group {
+            position: relative;
+            margin-bottom: 25px;
+        }
+        
+        .input-label {
+            display: block;
+            color: #FFE8E8;
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            padding-right: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 16px 20px 16px 50px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 2px solid rgba(255, 71, 87, 0.3);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1rem;
+            font-family: 'Tajawal', sans-serif;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: var(--spicy-red);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 
+                inset 0 2px 4px rgba(0, 0, 0, 0.2),
+                0 0 0 3px rgba(255, 71, 87, 0.1);
+        }
+        
+        .input-field::placeholder {
+            color: #A0A0A0;
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--spicy-red);
+            font-size: 1.2rem;
+        }
+        
+        /* زر الدخول */
+        .login-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--spicy-red), var(--spicy-orange));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            margin-top: 10px;
+            font-family: 'Tajawal', sans-serif;
+            box-shadow: 
+                0 10px 30px rgba(255, 71, 87, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 
+                0 15px 40px rgba(255, 71, 87, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            background: linear-gradient(135deg, var(--spicy-orange), var(--spicy-red));
+        }
+        
+        .login-btn:active {
+            transform: translateY(-1px);
+        }
+        
+        .btn-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .btn-spinner {
+            display: none;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        /* الأزرار الإضافية */
+        .extra-buttons {
+            margin-top: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .extra-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 107, 53, 0.3);
+            border-radius: 12px;
+            color: var(--spicy-orange);
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-family: 'Tajawal', sans-serif;
+        }
+        
+        .extra-btn:hover {
+            background: rgba(255, 107, 53, 0.1);
+            border-color: var(--spicy-orange);
+            transform: translateY(-2px);
+            color: #FF9A3C;
+        }
+        
+        /* شريط التقدم */
+        .progress-container {
+            margin-top: 20px;
+            width: 100%;
+            max-width: 450px;
+        }
+        
+        .progress-bar {
+            height: 4px;
+            background: linear-gradient(90deg, var(--spicy-red), var(--spicy-orange), var(--spicy-yellow));
+            border-radius: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            animation: progress-shine 2s infinite;
+        }
+        
+        @keyframes progress-shine {
+            to { left: 100%; }
+        }
+        
+        /* جسيمات متحركة */
+        .particle {
+            position: fixed;
+            width: 2px;
+            height: 2px;
+            background: var(--spicy-red);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: -1;
+            animation: particle-float 20s linear infinite;
+        }
+        
+        @keyframes particle-float {
+            0% {
+                transform: translateY(0) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(100vw);
+                opacity: 0;
+            }
+        }
+        
+        /* تصميم متجاوب */
+        @media (max-width: 768px) {
+            .main-title {
+                font-size: 2.5rem;
+            }
+            
+            .subtitle {
+                font-size: 1.1rem;
+                padding: 0 15px;
+            }
+            
+            .login-form {
+                padding: 25px 20px;
+                margin: 0 15px;
+            }
+            
+            .logo-img {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .status-bar {
+                padding: 12px 20px;
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .main-title {
+                font-size: 2rem;
+            }
+            
+            .logo-img {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .login-btn, .extra-btn {
+                padding: 14px;
+            }
+            
+            .input-field {
+                padding: 14px 20px 14px 45px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- خلفية متحركة -->
+    <div class="spicy-bg"></div>
+    <div class="spicy-grid"></div>
+    
+    <!-- شريط الحالة العلوي -->
+    <div class="status-bar glass-card">
+        <div class="status-item">
+            <div class="live-dot"></div>
+            <span>مستخدمون نشطون:</span>
+            <span class="value" id="onlineCount">1,847</span>
+        </div>
+        <div class="status-item">
+            <i class="fas fa-bolt" style="color: var(--spicy-yellow);"></i>
+            <span>دقة النظام:</span>
+            <span class="value" id="accuracyRate">94.7%</span>
+        </div>
+        <div class="status-item">
+            <i class="fas fa-code"></i>
+            <span>الإصدار:</span>
+            <span class="value">v5.0.0</span>
+        </div>
+    </div>
+    
+    <!-- المحتوى الرئيسي -->
+    <div class="main-container">
+        <!-- الشعار والعنوان -->
+        <div class="logo-section">
+            <div class="logo-container">
+                <div class="logo-glow"></div>
+                <img src="https://i.ibb.co/vC3mrVPv/photo-5911185338443435183-y.jpg" 
+                     alt="SPICYBOOT Logo" 
+                     class="logo-img">
+            </div>
+            
+            <h1 class="main-title">
+                <span class="pepper-icon">🌶️</span>
+                SPICYBOOT
+                <span class="pepper-icon">🌶️</span>
+            </h1>
+            
+            <p class="subtitle">
+                نظام تحليل وتوقع ذكي يعمل بالذكاء الاصطناعي المتقدم لتوقع النتائج بدقة استثنائية
+            </p>
+        </div>
+        
+        <!-- كرت المعلومات -->
+        <div class="info-card">
+            <p class="info-text">
+                نظام <span class="highlight">@spicyboot</span> - التحليل الذكي للنتائج بدقة تصل إلى 
+                <span class="highlight">94.7%</span>
+            </p>
+        </div>
+        
+        <!-- نموذج الدخول -->
+        <div class="login-form glass-card">
+            <form id="loginForm" onsubmit="return false;">
+                <!-- حقل ID -->
+                <div class="input-group">
+                    <label class="input-label" for="userId">
+                        <i class="fas fa-user-secret"></i>
+                        معرف الحساب
+                    </label>
+                    <input 
+                        type="text" 
+                        id="userId" 
+                        class="input-field"
+                        placeholder="أدخل المعرف الخاص بك"
+                        maxlength="15"
+                        dir="ltr"
+                        required
+                        autocomplete="username">
+                    <i class="fas fa-user input-icon"></i>
+                </div>
+                
+                <!-- حقل الكود -->
+                <div class="input-group">
+                    <label class="input-label" for="activationCode">
+                        <i class="fas fa-key"></i>
+                        كود التفعيل
+                    </label>
+                    <input 
+                        type="password" 
+                        id="activationCode" 
+                        class="input-field"
+                        placeholder="أدخل كود التفعيل"
+                        dir="ltr"
+                        required
+                        autocomplete="current-password">
+                    <i class="fas fa-lock input-icon"></i>
+                </div>
+                
+                <!-- زر الدخول -->
+                <button type="submit" class="login-btn" id="loginBtn" onclick="spicyLogin()">
+                    <div class="btn-content">
+                        <span id="btnText">🚀 تسجيل الدخول</span>
+                        <i class="fas fa-spinner btn-spinner" id="btnSpinner"></i>
+                    </div>
+                </button>
+            </form>
+            
+            <!-- الأزرار الإضافية -->
+            <div class="extra-buttons">
+                <a href="https://t.me/spicyboot" target="_blank" class="extra-btn">
+                    <i class="fab fa-telegram"></i>
+                    <span>الدعم الفني على تيليجرام</span>
+                </a>
+                
+                <a href="#" class="extra-btn" onclick="showTutorial()">
+                    <i class="fas fa-play-circle"></i>
+                    <span>فيديو شرح النظام</span>
+                </a>
+            </div>
+        </div>
+        
+        <!-- شريط التقدم -->
+        <div class="progress-container">
+            <div class="progress-bar"></div>
+        </div>
+    </div>
+    
+    <!-- الجسيمات المتحركة -->
+    <div id="particlesContainer"></div>
+    
+    <script>
+        // ============================================
+        // 🌶️ SPICYBOOT SYSTEM v5.0.0
+        // ============================================
+        
+        // نظام الجسيمات
+        function initParticles() {
+            const container = document.getElementById('particlesContainer');
+            const particleCount = 60;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                const size = Math.random() * 2 + 1;
+                const posX = Math.random() * 100;
+                const posY = Math.random() * 100;
+                const duration = Math.random() * 15 + 15;
+                const delay = Math.random() * 20;
+                
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${posX}vw`;
+                particle.style.top = `${posY}vh`;
+                particle.style.background = i % 3 === 0 ? '#FF4757' : 
+                                           i % 3 === 1 ? '#FF6B35' : '#FFD700';
+                particle.style.animationDuration = `${duration}s`;
+                particle.style.animationDelay = `${delay}s`;
+                particle.style.opacity = Math.random() * 0.6 + 0.2;
+                
+                container.appendChild(particle);
+            }
+        }
+        
+        // تحديث الإحصائيات
+        function updateStats() {
+            const onlineElement = document.getElementById('onlineCount');
+            const accuracyElement = document.getElementById('accuracyRate');
+            
+            if (onlineElement) {
+                const baseOnline = 1847;
+                const change = Math.floor(Math.random() * 7) - 3;
+                const newOnline = Math.max(1800, baseOnline + change);
+                onlineElement.textContent = newOnline.toLocaleString();
+            }
+            
+            if (accuracyElement) {
+                const baseAccuracy = 94.7;
+                const change = (Math.random() * 0.4) - 0.2;
+                const newAccuracy = Math.min(99.9, Math.max(90, baseAccuracy + change));
+                accuracyElement.textContent = newAccuracy.toFixed(1) + '%';
+            }
+        }
+        
+        // نظام تحميل الزر
+        function setButtonLoading(isLoading) {
+            const btn = document.getElementById('loginBtn');
+            const btnText = document.getElementById('btnText');
+            const spinner = document.getElementById('btnSpinner');
+            
+            if (isLoading) {
+                btn.disabled = true;
+                btn.style.opacity = '0.8';
+                btnText.style.display = 'none';
+                spinner.style.display = 'inline-block';
+            } else {
+                btn.disabled = false;
+                btn.style.opacity = '1';
+                btnText.style.display = 'inline';
+                spinner.style.display = 'none';
+            }
+        }
+        
+        // نظام التحقق
+        function validateInputs() {
+            const userId = document.getElementById('userId').value.trim();
+            const activationCode = document.getElementById('activationCode').value.trim();
+            let errors = [];
+            
+            if (!userId) {
+                errors.push('يرجى إدخال معرف الحساب');
+                document.getElementById('userId').style.borderColor = '#FF4757';
+            } else if (userId.length < 3) {
+                errors.push('المعرف يجب أن يكون 3 أحرف على الأقل');
+                document.getElementById('userId').style.borderColor = '#FF4757';
+            }
+            
+            if (!activationCode) {
+                errors.push('يرجى إدخال كود التفعيل');
+                document.getElementById('activationCode').style.borderColor = '#FF4757';
+            } else if (activationCode.length < 4) {
+                errors.push('كود التفعيل يجب أن يكون 4 أحرف على الأقل');
+                document.getElementById('activationCode').style.borderColor = '#FF4757';
+            }
+            
+            return {
+                valid: errors.length === 0,
+                errors: errors,
+                userId: userId,
+                activationCode: activationCode
+            };
+        }
+        
+        // محاكاة التحقق من الخادم
+        async function simulateServerVerification(userId, code) {
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    // محاكاة أكواد صحيحة للاختبار
+                    const validCodes = [
+                        'SPICY2024', 'BOOT1234', 'TELEGRAM5678',
+                        'TESTCODE', 'DEMO123', 'ACCESS999'
+                    ];
+                    
+                    const isValid = validCodes.includes(code.toUpperCase()) || 
+                                   code.length >= 6;
+                    
+                    resolve({
+                        success: isValid,
+                        message: isValid ? 
+                            `مرحباً ${userId}! تم التحقق بنجاح 🎉` : 
+                            'كود التفعيل غير صحيح ❌',
+                        sessionId: isValid ? 
+                            'SPICY_' + CryptoJS.SHA256(userId + Date.now()).toString().substr(0, 16) : 
+                            null,
+                        timestamp: new Date().toISOString()
+                    });
+                }, 2000);
+            });
+        }
+        
+        // عرض الرسائل
+        function showAlert(type, title, message) {
+            const iconColors = {
+                success: '#10B981',
+                error: '#FF4757',
+                warning: '#F59E0B',
+                info: '#3B82F6'
+            };
+            
+            Swal.fire({
+                icon: type,
+                title: title,
+                text: message,
+                background: '#1A1A2E',
+                color: '#fff',
+                confirmButtonColor: iconColors[type] || '#FF4757',
+                confirmButtonText: 'حسناً',
+                customClass: {
+                    popup: 'swal-popup'
+                }
+            });
+        }
+        
+        // عرض فيديو الشرح
+        function showTutorial() {
+            Swal.fire({
+                title: '🎬 فيديو شرح النظام',
+                html: `
+                    <div style="text-align: center; padding: 20px;">
+                        <div style="width: 100%; height: 200px; background: linear-gradient(135deg, #FF4757, #FF6B35); 
+                             border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+                            <i class="fas fa-play-circle" style="font-size: 60px; color: white;"></i>
+                        </div>
+                        <p style="color: #FFE8E8; margin-bottom: 20px;">
+                            شاهد الفيديو التوضيحي لاستخدام نظام SPICYBOOT
+                        </p>
+                        <a href="https://www.instagram.com/dinaro_off_dz/" 
+                           target="_blank"
+                           style="display: inline-block; padding: 10px 20px; 
+                                  background: linear-gradient(135deg, #FF4757, #FF6B35); 
+                                  color: white; border-radius: 8px; text-decoration: none; font-weight: 600;">
+                            <i class="fab fa-instagram"></i> مشاهدة الفيديو
+                        </a>
+                    </div>
+                `,
+                background: '#1A1A2E',
+                color: '#fff',
+                showConfirmButton: false,
+                showCloseButton: true
+            });
+        }
+        
+        // الدخول الرئيسي
+        async function spicyLogin() {
+            // التحقق من المدخلات
+            const validation = validateInputs();
+            
+            if (!validation.valid) {
+                showAlert('error', 'خطأ في المدخلات', validation.errors.join('\n'));
+                return;
+            }
+            
+            // بدء التحميل
+            setButtonLoading(true);
+            
+            try {
+                // محاكاة التحقق من الخادم
+                const result = await simulateServerVerification(
+                    validation.userId, 
+                    validation.activationCode
+                );
+                
+                if (result.success) {
+                    // نجاح الدخول
+                    showAlert('success', '🎉 تم الدخول بنجاح', result.message);
+                    
+                    // حفظ الجلسة
+                    localStorage.setItem('spicy_session', JSON.stringify({
+                        userId: validation.userId,
+                        sessionId: result.sessionId,
+                        loginTime: result.timestamp
+                    }));
+                    
+                    // إعادة التوجيه بعد 2 ثانية
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 2000);
+                    
+                } else {
+                    // فشل الدخول
+                    showAlert('error', '❌ فشل الدخول', result.message);
+                    setButtonLoading(false);
+                }
+                
+            } catch (error) {
+                // خطأ في الاتصال
+                console.error('Login error:', error);
+                showAlert('error', 'خطأ في الاتصال', 'تعذر الاتصال بالخادم. يرجى المحاولة مرة أخرى.');
+                setButtonLoading(false);
+            }
+        }
+        
+        // تفعيل إرسال النموذج بـ Enter
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            spicyLogin();
+        });
+        
+        // إعادة تعيين لون الحدود عند الكتابة
+        document.querySelectorAll('.input-field').forEach(input => {
+            input.addEventListener('input', function() {
+                this.style.borderColor = 'rgba(255, 71, 87, 0.3)';
+            });
+        });
+        
+        // تهيئة التطبيق
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('🌶️ SPICYBOOT System Initialized');
+            
+            // تهيئة الأنظمة
+            initParticles();
+            updateStats();
+            
+            // تحديث الإحصائيات كل 5 ثواني
+            setInterval(updateStats, 5000);
+            
+            // التحقق من جلسة سابقة
+            const savedSession = localStorage.getItem('spicy_session');
+            if (savedSession) {
+                try {
+                    const session = JSON.parse(savedSession);
+                    document.getElementById('userId').value = session.userId;
+                    showAlert('info', 'جلسة سابقة', `مرحباً بعودتك ${session.userId}!`);
+                } catch (e) {
+                    console.log('No valid session found');
+                }
+            }
+        });
+        
+        // تصدير للاستخدام الخارجي
+        window.SpicyBoot = {
+            login: spicyLogin,
+            showTutorial: showTutorial,
+            version: '5.0.0'
+        };
+    </script>
+</body>
+</html>
